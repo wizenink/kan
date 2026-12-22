@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#22384f">
+<title>Kan Dado Mordisquitos</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; overflow: hidden; background: #1c3a26; }
+
+  .scene {
+    position: relative; height: 100svh; overflow: hidden;
+    background: linear-gradient(#22384f 0%, #46627a 24%, #93998f 42%, #e3b98a 55%, #f0cd9c 60%);
+  }
+  .scene > * { position: absolute; }
+  .hills { left: 0; bottom: 36%; width: 100%; height: 14%; }
+  .field {
+    inset: 60% 0 0 0;
+    background: linear-gradient(#7f9f55 0%, #56873f 18%, #356b33 52%, #1d4526 100%);
+  }
+  canvas { inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+  .altar {
+    left: 50%; bottom: 10%; transform: translateX(-50%);
+    width: min(96vw, 68svh);
+    height: auto; overflow: visible;
+  }
+  .engraved {
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    font-size: 38px; letter-spacing: 1.5px; text-anchor: middle; fill: #4b4a42;
+    filter: drop-shadow(0 1px 0 rgba(255, 250, 230, .5));
+  }
+
+  .flame, .halo { transform-box: fill-box; }
+  .flame { transform-origin: 50% 100%; animation: sway 5.3s ease-in-out infinite; }
+  .flame g { transform-box: fill-box; transform-origin: 50% 100%; animation: lick 1.9s ease-in-out infinite; }
+  .halo { transform-origin: center; animation: breathe 4.1s ease-in-out infinite; mix-blend-mode: screen; }
+
+  @keyframes sway {
+    0%, 100% { transform: rotate(-1.5deg); }
+    22% { transform: rotate(1.8deg); }
+    41% { transform: rotate(-.4deg); }
+    63% { transform: rotate(2.6deg); }
+    82% { transform: rotate(-2.4deg); }
+  }
+  @keyframes lick {
+    0%, 100% { transform: scale(1, 1); }
+    27% { transform: scale(.96, 1.06); }
+    48% { transform: scale(1.03, .97); }
+    74% { transform: scale(.98, 1.03); }
+  }
+  @keyframes breathe {
+    0%, 100% { opacity: .88; transform: scale(1); }
+    31% { opacity: 1; transform: scale(1.035); }
+    52% { opacity: .92; transform: scale(1.01); }
+    77% { opacity: .98; transform: scale(1.03); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flame, .flame g, .halo { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<main class="scene">
+  <svg class="hills" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 52 C140 18 260 30 400 50 S700 74 1000 26 V100 H0Z" fill="#8c9c86"/>
+    <path d="M0 74 C180 50 330 76 520 66 S840 42 1000 62 V100 H0Z" fill="#7b965f"/>
+  </svg>
+  <div class="field"></div>
+  <canvas id="back" aria-hidden="true"></canvas>
+
+  <svg class="altar" viewBox="0 0 600 620" role="img" aria-labelledby="label">
+    <title id="label">Retrato de Kan Dado Mordisquitos y una vela encendida sobre un altar, en un campo verde</title>
+    <defs>
+      <linearGradient id="top" x2="0" y2="1"><stop stop-color="#dcd6c3"/><stop offset="1" stop-color="#bdb8a6"/></linearGradient>
+      <linearGradient id="stone" x2="1" y2=".25"><stop stop-color="#8f9086"/><stop offset=".7" stop-color="#b9b4a2"/><stop offset="1" stop-color="#a5a192"/></linearGradient>
+      <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#7d5a28"/><stop offset=".45" stop-color="#b98d45"/><stop offset="1" stop-color="#e6c078"/></linearGradient>
+      <linearGradient id="goldIn" x2="1" y2="1"><stop stop-color="#d9b26a"/><stop offset="1" stop-color="#6f4e22"/></linearGradient>
+      <linearGradient id="canvas" x2="0" y2="1"><stop stop-color="#5a6b5c"/><stop offset="1" stop-color="#36473a"/></linearGradient>
+      <linearGradient id="wax" x2="1"><stop stop-color="#d9c8a4"/><stop offset=".45" stop-color="#fbf1d8"/><stop offset="1" stop-color="#d6c39c"/></linearGradient>
+      <linearGradient id="waxLit" x2="0" y2="1"><stop stop-color="#ffc766" stop-opacity=".85"/><stop offset="1" stop-color="#ffc766" stop-opacity="0"/></linearGradient>
+      <radialGradient id="glow"><stop stop-color="#ffd58a" stop-opacity=".72"/><stop offset=".22" stop-color="#ffb457" stop-opacity=".36"/><stop offset=".55" stop-color="#ff9c3c" stop-opacity=".11"/><stop offset="1" stop-color="#ff9c3c" stop-opacity="0"/></radialGradient>
+      <radialGradient id="fire" cx=".5" cy=".72" r=".7"><stop stop-color="#fff6d2"/><stop offset=".45" stop-color="#ffd05e"/><stop offset="1" stop-color="#f88a24"/></radialGradient>
+      <radialGradient id="shade"><stop stop-color="#0c2413" stop-opacity=".6"/><stop offset="1" stop-color="#0c2413" stop-opacity="0"/></radialGradient>
+      <filter id="grain" x="0" y="0" width="1" height="1">
+        <feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" seed="4"/>
+        <feColorMatrix values="0 0 0 0 .2  0 0 0 0 .2  0 0 0 0 .16  0 0 0 -1.1 .68"/>
+        <feComposite in2="SourceGraphic" operator="in"/>
+      </filter>
+      <filter id="soft" x="-.3" y="-.3" width="1.6" height="1.6"><feGaussianBlur stdDeviation="5"/></filter>
+    </defs>
+
+    <ellipse cx="300" cy="606" rx="330" ry="26" fill="url(#shade)"/>
+
+    <!-- altar -->
+    <path d="M78 584h444v28H78z" fill="url(#stone)"/>
+    <path d="M78 584h444l-14-9H92z" fill="url(#top)"/>
+    <path d="M112 432h376v144H112z" fill="url(#stone)"/>
+    <path d="M112 432h376v16H112z" fill="#3d4038" opacity=".38" filter="url(#soft)"/>
+    <path d="M62 408h476v26H62z" fill="url(#stone)"/>
+    <path d="M62 408h476l-24-20H86z" fill="url(#top)"/>
+    <path d="M62 409h476" stroke="#efe9d6" stroke-width="1.5" opacity=".8"/>
+    <path d="M78 584h444v28H78zM112 434h376v142H112zM62 408h476v26H62z" filter="url(#grain)" opacity=".45"/>
+
+    <g class="engraved">
+      <text x="300" y="500">Kan Dado</text>
+      <text x="300" y="542">Mordisquitos</text>
+    </g>
+
+    <!-- picture -->
+    <path d="M122 398h262l-14 9H132z" fill="#2b2f26" opacity=".5" filter="url(#soft)"/>
+    <g>
+      <rect x="136" y="102" width="238" height="296" rx="3" fill="url(#gold)"/>
+      <path d="M136 102l27 27M374 102l-27 27M136 398l27-27M374 398l-27-27" stroke="#5c4019" stroke-width="1" opacity=".55"/>
+      <rect x="144" y="110" width="222" height="280" fill="none" stroke="#f0d294" stroke-width="1.5" opacity=".6"/>
+      <rect x="159" y="125" width="192" height="250" fill="url(#goldIn)"/>
+      <rect x="164" y="130" width="182" height="240" fill="url(#canvas)"/>
+      <g fill="#c9cba9" opacity=".5">
+        <path d="M255 246c18 0 35 20 35 36 0 13-10 17-19 15-6-1-10-3-16-3s-10 2-16 3c-9 2-19-2-19-15 0-16 17-36 35-36z"/>
+        <ellipse cx="216" cy="243" rx="10" ry="14" transform="rotate(-24 216 243)"/>
+        <ellipse cx="241" cy="223" rx="11" ry="15.5" transform="rotate(-7 241 223)"/>
+        <ellipse cx="269" cy="223" rx="11" ry="15.5" transform="rotate(7 269 223)"/>
+        <ellipse cx="294" cy="243" rx="10" ry="14" transform="rotate(24 294 243)"/>
+      </g>
+      <image href="photo.jpg" x="164" y="130" width="182" height="240" preserveAspectRatio="xMidYMid slice" onerror="this.remove()"/>
+      <path d="M164 130h182v5H169v235h-5z" fill="#1d1508" opacity=".35"/>
+    </g>
+
+    <!-- candle -->
+    <ellipse cx="452" cy="402" rx="44" ry="7" fill="#2b2f26" opacity=".4" filter="url(#soft)"/>
+    <ellipse cx="452" cy="399" rx="34" ry="7" fill="#7d5a28"/>
+    <ellipse cx="452" cy="396.5" rx="34" ry="6.5" fill="#d3a95c"/>
+    <path d="M434 300v95c0 6 36 6 36 0v-95z" fill="url(#wax)"/>
+    <path d="M434 300v52h36v-52z" fill="url(#waxLit)"/>
+    <ellipse cx="452" cy="300" rx="18" ry="4.5" fill="#ffe6ae"/>
+    <path d="M463 302c1 12-1 20 1.5 27 1.5 4 5.5 3 5.5-1v-27z" fill="#fdf0d2"/>
+    <path d="M452 300c0-5 .5-8-.5-13" stroke="#3a2a1a" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+
+    <circle class="halo" cx="452" cy="270" r="250" fill="url(#glow)"/>
+    <g class="flame"><g>
+      <path d="M452 294c-10 0-14-8-13-17 2-14 11-20 13-41 5 18 13 28 13.5 41 .3 9-4 17-13.5 17z" fill="url(#fire)"/>
+      <path d="M452 292c-5 0-7-5-6-10 1-6 5-9 6-16 2 7 6 11 6 16 0 6-2 10-6 10z" fill="#fffbe9"/>
+    </g></g>
+  </svg>
+
+  <canvas id="front" aria-hidden="true"></canvas>
+</main>
+
+<script>
+const back = document.getElementById('back');
+const front = document.getElementById('front');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+let W, H, ctx;
+let blades = [];
+let daisies = [];
+
+const rand = (a, b) => a + Math.random() * (b - a);
+
+function setup(canvas) {
+  const dpr = Math.min(devicePixelRatio, 2);
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  const c = canvas.getContext('2d');
+  c.scale(dpr, dpr);
+  return c;
+}
+
+function drawBlade(c, b, bend) {
+  c.fillStyle = b.color;
+  c.beginPath();
+  c.moveTo(b.x - b.w, b.y);
+  c.quadraticCurveTo(b.x - b.w * 0.4, b.y - b.h * 0.55, b.x + b.lean + bend, b.y - b.h);
+  c.quadraticCurveTo(b.x + b.w, b.y - b.h * 0.5, b.x + b.w, b.y);
+  c.fill();
+}
+
+function drawDaisy(c, f, bend) {
+  const x = f.x + f.lean + bend;
+  const y = f.y - f.h;
+
+  c.strokeStyle = '#4b7d3b';
+  c.lineWidth = Math.max(0.7, f.r * 0.3);
+  c.beginPath();
+  c.moveTo(f.x, f.y);
+  c.quadraticCurveTo(f.x, f.y - f.h / 2, x, y);
+  c.stroke();
+
+  c.fillStyle = '#f3efe0';
+  for (let i = 0; i < 7; i++) {
+    const a = i * Math.PI * 2 / 7;
+    c.beginPath();
+    c.ellipse(x + Math.cos(a) * f.r * 0.75, y + Math.sin(a) * f.r * 0.55, f.r * 0.5, f.r * 0.3, a, 0, Math.PI * 2);
+    c.fill();
+  }
+
+  c.fillStyle = '#e5b548';
+  c.beginPath();
+  c.arc(x, y, f.r * 0.4, 0, Math.PI * 2);
+  c.fill();
+}
+
+function drawField() {
+  const c = setup(back);
+  const horizon = H * 0.6;
+  const depth = H - horizon;
+  const count = Math.min(5000, W * H / 160);
+
+  for (let i = 0; i < count; i++) {
+    const d = (i / count) ** 1.25;
+    const h = (3 + d * 30) * rand(0.6, 1.3);
+    drawBlade(c, {
+      x: rand(0, W),
+      y: horizon + d * depth + h * 0.4,
+      h,
+      w: 0.5 + d * 1.5,
+      lean: rand(-0.2, 0.3) * h,
+      color: `hsla(${rand(92, 106) + d * 24}, 42%, ${rand(46, 55) - d * 20}%, .75)`
+    }, 0);
+  }
+
+  for (let i = 0; i < Math.min(70, W / 9); i++) {
+    const d = rand(0.06, 0.66);
+    drawDaisy(c, { x: rand(0, W), y: horizon + d * depth, h: 4 + d * 20, r: 1 + d * 4, lean: rand(-2, 2) }, 0);
+  }
+}
+
+function plantFront() {
+  ctx = setup(front);
+  const top = H * 0.885;
+  blades = [];
+  daisies = [];
+
+  const count = Math.min(900, W * 1.1 + 120);
+  for (let i = 0; i < count; i++) {
+    const d = i / count;
+    const h = (20 + d * 44) * rand(0.55, 1.15);
+    blades.push({
+      x: rand(-20, W + 20),
+      y: top + d * (H - top) + 14,
+      h,
+      w: 1.1 + d * 1.6,
+      lean: rand(-0.2, 0.3) * h,
+      phase: rand(0, 1.4),
+      color: `hsl(${rand(106, 126)}, 42%, ${rand(33, 41) - d * 14}%)`
+    });
+  }
+
+  for (let i = 0; i < Math.min(26, 6 + W / 60); i++) {
+    const d = Math.random();
+    daisies.push({
+      x: rand(0, W),
+      y: top + d * (H - top) + 10,
+      h: 30 + d * 34,
+      r: 4 + d * 3,
+      lean: rand(-5, 5),
+      phase: rand(0, 1)
+    });
+  }
+}
+
+function wind(t, b) {
+  return (Math.sin(t / 1100 + b.x * 0.006 + b.phase) * 0.1
+        + Math.sin(t / 480 + b.x * 0.013 + b.phase * 2) * 0.04) * b.h;
+}
+
+function drawFront(t) {
+  ctx.clearRect(0, 0, W, H);
+  for (const b of blades) drawBlade(ctx, b, wind(t, b));
+  for (const f of daisies) drawDaisy(ctx, f, wind(t, f));
+}
+
+function resize() {
+  // mobile browsers fire resize when the address bar hides
+  if (W === front.clientWidth && H === front.clientHeight) return;
+  W = front.clientWidth;
+  H = front.clientHeight;
+  drawField();
+  plantFront();
+  drawFront(0);
+}
+
+function loop(t) {
+  if (!reduced.matches) drawFront(t);
+  requestAnimationFrame(loop);
+}
+
+addEventListener('resize', resize);
+resize();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
